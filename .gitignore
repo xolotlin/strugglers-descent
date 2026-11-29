@@ -1,6 +1,10 @@
 build/
 .vscode/
+.vs/
+cmake-build-*/
+out/
 assets/
+*.exe
 
 # third_parties 
 third_party/windows-0.15.0
