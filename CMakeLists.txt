@@ -30,6 +30,8 @@ target_link_libraries(imgui PUBLIC SDL3::SDL3)
 # source files
 add_executable(${PROJECT_NAME} 
     src/main.cpp
+    src/Window.cpp
+    src/Renderer.cpp
     src/World.cpp
     src/WorldRenderer.cpp
     src/Debug.cpp
