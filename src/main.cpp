@@ -1,5 +1,3 @@
-#define SDL_MAIN_USE_CALLBACKS 1
-
 #include <SDL3/SDL.h>
 
 #ifdef USE_SDL_CALLBACKS
@@ -41,9 +39,8 @@ constexpr float TILE_SIZE = 32.0f;
           {}
 };
 
+/*
 #ifdef USE_SDL_CALLBACKS
-
-#else
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char *argv[]) {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -114,7 +111,8 @@ void SDL_AppQuit(void *appstate, SDL_AppResult result) {
     SDL_Quit();
 }
 
-// #else
+#else
+*/
 
 int main(int argc, char* argv[]) {
     // initialize SDL video subsystem
@@ -123,12 +121,16 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    Window window("roguelite", WINDOW_WIDTH, WINDOW_HEIGHT);
+    if (!window.isValid()) {
+        std::cerr << "window creation failed\n";
+        SDL_Quit();
+        return 1;
+    }
 
-    SDL_Window *window = nullptr;
-    SDL_Renderer *renderer = nullptr;
-
-    if (!SDL_CreateWindowAndRenderer("roguelite", WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE, &window, &renderer)) {
-        std::cerr << "SDL window and renderer could not be created: " << SDL_GetError() << "\n";
+    Renderer renderer(window);
+    if (!renderer.isValid()) {
+        std::cerr << "renderer creation failed\n";
         SDL_Quit();
         return 1;
     }
@@ -144,8 +146,8 @@ int main(int argc, char* argv[]) {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
 
-    ImGui_ImplSDL3_InitForSDLRenderer(window, renderer);
-    ImGui_ImplSDLRenderer3_Init(renderer);
+    ImGui_ImplSDL3_InitForSDLRenderer(window.getSDLWindow(), renderer.getSDLRenderer());
+    ImGui_ImplSDLRenderer3_Init(renderer.getSDLRenderer());
 
     // Debug UI
     DebugUI debugUI;
@@ -153,22 +155,20 @@ int main(int argc, char* argv[]) {
     // game loop variables
     bool running = true;
     SDL_Event event;
-    while (running) {
+    while (running) {  
         // handle events 
         while(SDL_PollEvent(&event)) {
+            ImGui_ImplSDL3_ProcessEvent(&event);
+
             if (event.type == SDL_EVENT_QUIT) {
                 running = false;
             }
 
             if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F1) {
-                debugUI.visible = !debugUI.visible;
+                debugUI.visible = !debugUI.visible; // switch visibility
                 SDL_Log("F1 pressed. debugUI.visible = %d", debugUI.visible);
             }
-        }
-
-        /*if (SDL_WINDOW_MINIMIZED && SDL_GetWindowFlags(window)) {
-            continue;
-        }*/
+        } 
 
         // imgui frame section
         ImGui_ImplSDLRenderer3_NewFrame(); // renderer
@@ -178,25 +178,25 @@ int main(int argc, char* argv[]) {
         debugUI.render(world); // build UI
         
         // clear the back buffer with the draw color
-        SDL_SetRenderDrawColor(renderer, 20, 20, 25, 255);
-        SDL_RenderClear(renderer);
+        SDL_SetRenderDrawColor(renderer.getSDLRenderer(), 20, 20, 25, 255);
+        SDL_RenderClear(renderer.getSDLRenderer());
 
         // draw world tiles
-        worldRenderer.render(renderer, world);
+        worldRenderer.render(renderer.getSDLRenderer(), world);
 
         ImGui::Render();
-        ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer);
+        ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), renderer.getSDLRenderer());
  
         // present the back buffer to screen
-        SDL_RenderPresent(renderer);
+        SDL_RenderPresent(renderer.getSDLRenderer());
     }
 
     // clean up resources
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window); 
+    SDL_DestroyRenderer(renderer.getSDLRenderer());
+    SDL_DestroyWindow(window.getSDLWindow()); 
     SDL_Quit();
 
     return 0;
 }
 
-#endif 
+//#endif 
