@@ -6,6 +6,7 @@ World::World(int width, int height, float tileSize) : width(width), height(heigh
 }
 
 void World::generate() {
+    tiles.clear(); // clear tiles before generating new ones
     tiles.reserve(width * height);
 
     for (int y = 0; y < height; ++y) {
