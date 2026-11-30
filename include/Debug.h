@@ -6,7 +6,8 @@
 class DebugUI {
 public:
     bool visible = false;
-    TileType selectedTileType = TileType::Wall;
+    TileType selectedTileType = TileType::Empty;
+    TileMaterial selectedTileMaterial = TileMaterial::None;
 
     void render(World& world);
 };
