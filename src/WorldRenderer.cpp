@@ -8,15 +8,17 @@ void WorldRenderer::render(SDL_Renderer* renderer, const World& world) const{
     // SDL_Log("render() called. Total tiles: %zu", world.tiles.size());
 
     for (const Tile& tile : world.tiles) {
-        if (tile.tileType == TileType::Empty) {
+        if (tile.getTileType() == TileType::Empty) {
             continue;
         }
 
-        SDL_SetRenderDrawColor(renderer, tile.c.r, tile.c.g, tile.c.b, tile.c.a);
+        Tile::Color tileColor = tile.getColor(); // get tile color
+        SDL_SetRenderDrawColor(renderer, tileColor.r, tileColor.g, tileColor.b, tileColor.a);
 
+        Tile::Pos tilePos = tile.getPos();
         SDL_FRect rect {
-            tile.p.x * world.tileSize,
-            tile.p.y * world.tileSize,
+            tilePos.x * world.tileSize,
+            tilePos.y * world.tileSize,
             world.tileSize,
             world.tileSize
         };
