@@ -16,45 +16,49 @@ void DebugUI::render(World& world) {
     // brush selector for painting different tile types
     ImGui::Separator();
     const char* tileTypes[] = {"Empty", "Wall", "Platform", "Locked Door"};
-    ImGui::Combo("paint brush", reinterpret_cast<int*>(&selectedTileType), tileTypes, IM_ARRAYSIZE(tileTypes));
+    ImGui::Combo("Paint Brush (tile types)", reinterpret_cast<int*>(&selectedTileType), tileTypes, IM_ARRAYSIZE(tileTypes));
+
+    // added brush selector for tile materials
+    const char* tileMaterials[] = {"None", "Stone", "Wood", "Metal"};
+    ImGui::Combo("Paint Brush (tile materials)", reinterpret_cast<int*>(&selectedTileMaterial), tileMaterials, IM_ARRAYSIZE(tileTypes));
+
+
 
     // live mouse to tile inspector & pointer
     int hoverX = static_cast<int>(io.MousePos.x / world.tileSize);
     int hoverY = static_cast<int>(io.MousePos.y / world.tileSize);
 
     if (world.inBounds(hoverX, hoverY)) {
-        Tile& hovered = world.getTile(hoverX, hoverY);
+        Tile& hoveredTile = world.getTile(hoverX, hoverY);
         ImGui::Separator();
-        ImGui::Text("Hovered tile: (%d %d) | ID: %d", hoverX, hoverY, hovered.id);
-        ImGui::Text("Solid: %s | Damage: %.1f", hovered.isSolid ? "Yes" : "No", hovered.damage);
+        
+        ImGui::Text("Type: %s | Material: %s", 
+            Tile::tileTypeToString(hoveredTile.getTileType()).c_str(), 
+            Tile::tileMaterialToString(hoveredTile.getTileMaterial()).c_str()
+        );
+        ImGui::Text(" Pos: (%d %d) | ID: %d", hoverX, hoverY, hoveredTile.getId());
+        ImGui::Text("Solid: %s | Damage: %.1f", hoveredTile.getIsSolid() ? "Yes" : "No", hoveredTile.getDamage());
 
         if (!io.WantCaptureMouse && ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
             switch(selectedTileType) {
                 case TileType::Wall:
-                    hovered = Tile(hovered.id, hovered.p, {100, 100, 100, 255}, TileType::Wall);
-                    hovered.tileType = TileType::Wall;
-                    hovered.isSolid = true;
+                    hoveredTile = Tile(hoveredTile.getId(), hoveredTile.getPos(), {100, 100, 100, 255}, TileType::Wall, selectedTileMaterial);
                     break;
                 case TileType::Platform:
-                    hovered = Tile(hovered.id, hovered.p, {100, 140, 70, 255}, TileType::Platform);
-                    hovered.tileType = TileType::Platform;
-                    hovered.isSolid = false;
+                    hoveredTile = Tile(hoveredTile.getId(), hoveredTile.getPos(), {100, 140, 70, 255}, TileType::Platform, selectedTileMaterial);
                     break;
                 case TileType::LockedDoor:
-                    hovered = Tile(hovered.id, hovered.p, {200, 60, 60, 255}, TileType::LockedDoor);
-                    hovered.tileType = TileType::LockedDoor;
-                    hovered.isSolid = true;
-                case TileType::Empty:
+                    hoveredTile = Tile(hoveredTile.getId(), hoveredTile.getPos(), {200, 60, 60, 255}, TileType::LockedDoor, selectedTileMaterial);
+                    break;
+                    case TileType::Empty:
                 default:
-                    hovered = Tile(hovered.id, hovered.p, {0,0,0,0}, TileType::Empty);
-                    hovered.tileType = TileType::Empty;
-                    hovered.isSolid = false;
+                    hoveredTile = Tile(hoveredTile.getId(), hoveredTile.getPos(), {0,0,0,0}, TileType::Empty, selectedTileMaterial);
                     break;
             }
         }
 
         if (!io.WantCaptureMouse && ImGui::IsMouseDown(ImGuiMouseButton_Right)) {
-            hovered = Tile::MakeEmpty(hovered.id, hovered.p);
+            hoveredTile = Tile::MakeEmpty(hoveredTile.getId(), hoveredTile.getPos());
         }
     }
 
