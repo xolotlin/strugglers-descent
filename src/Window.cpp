@@ -21,11 +21,38 @@ Window::~Window() {
     }
 }
 
+Window::Window(Window&& other) noexcept
+    : m_title(std::move(other.m_title)),
+      m_width(other.m_width),
+      m_height(other.m_height),
+      SDLWindow(other.SDLWindow),
+      min_width(other.min_width),
+      min_height(other.min_height) 
+{
+    other.SDLWindow = nullptr;
+}
+
+Window& Window::operator=(Window&& other) noexcept {
+    if (this != &other) {
+        if (SDLWindow) {
+            SDL_DestroyWindow(SDLWindow);
+        }
+        m_title = std::move(other.m_title);
+        m_width = other.m_width;
+        m_height = other.m_height;
+        SDLWindow = other.SDLWindow;
+        min_width = other.min_width;
+        min_height = other.min_height;
+        other.SDLWindow = nullptr;
+    }
+    return *this;
+}
+
 bool Window::isMinimized() const { 
 
     if (!SDLWindow) return false;
 
-    return (SDL_GetWindowFlags(SDLWindow) && SDL_WINDOW_MINIMIZED) != 0; 
+    return (SDL_GetWindowFlags(SDLWindow) & SDL_WINDOW_MINIMIZED) != 0; 
 }
 
 void Window::setTitle(const std::string title) {
